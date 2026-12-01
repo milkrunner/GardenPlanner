@@ -66,6 +66,19 @@ architecture change, not a configuration option.
 Whether users, roles or tenants are needed beyond the single shared `API_KEY` is an open
 decision: see [ADR 0001: Mehrbenutzerbetrieb](decisions/0001-mehrbenutzerbetrieb.md) (#328).
 
+## Datenschutz- und Opt-in-Regeln (Erinnerungen & Benachrichtigungen)
+
+Voraussetzung für optionale Webhooks (#353) und Browser-Benachrichtigungen (#354).
+Die vollständigen Regeln stehen in [SECURITY.md#datenschutz--und-opt-in-regeln-für-erinnerungen-und-benachrichtigungen](SECURITY.md#datenschutz--und-opt-in-regeln-für-erinnerungen-und-benachrichtigungen).
+
+Kernpunkte für die Architektur:
+
+- **Single-Instance Timer** – Webhook läuft als In-Process-Timer im einzigen Server-Prozess (kein externer Scheduler).
+- **Keine Payload-Secrets** – Webhook-Payload enthält nur Task-ID, Titel, dueDate, Event-Typ (keine Mitarbeiter/Notizen).
+- **HTTPS only, no redirects, short timeout** – Webhook-Client konfiguriert strikt.
+- **Frontend Opt-in localStorage** – Browser-Benachrichtigungen speichern Opt-in nur lokal (`gp_notifications_optin`), keine Server-Seite.
+- **CSP unverändert** – Browser Notification API benötigt keine CSP-Lockerung.
+
 ## Frontend
 
 `public/` contains page markup, `src/css/` styles, `src/js/` classic browser scripts.

@@ -166,3 +166,85 @@ Body-Limit (5 MB statt 100 kB) gilt nur für den Import und wird erst nach Authe
 angewendet; die globale Grenze bleibt unverändert. Ein Import wird vollständig validiert, bevor er schreibt,
 überschreibt ohne ausdrückliche Bestätigung (`mode=replace&confirm=replace`) nichts und sichert dann vorher die
 alten Dateien. Siehe [BACKUP.md](BACKUP.md).
+
+## Datenschutz- und Opt-in-Regeln für Erinnerungen und Benachrichtigungen
+
+Diese Regeln gelten für alle Funktionen, die Aufgaben-Daten außerhalb der Anwendung versenden oder anzeigen
+(Webhooks, Browser-Benachrichtigungen). Sie sind Pflicht, bevor eine solche Funktion aktiviert werden kann
+(Voraussetzung für #353 Webhook, #354 Browser-Benachrichtigungen).
+
+### Grundprinzipien
+
+1. **Opt-in ist Pflicht** – Keine Erinnerungen oder Benachrichtigungen ohne ausdrückliche Zustimmung.
+   - Webhook: Nur aktiv, wenn `REMINDER_WEBHOOK_URL` gesetzt ist (Environment Variable).
+   - Browser-Benachrichtigungen: Nur aktiv, wenn der Nutzer den Opt-in-Schalter in der UI betätigt und
+     die Berechtigung im Browser erteilt.
+
+2. **Datenminimierung** – Übertragene Payloads enthalten nur das Nötigste:
+   - Task-ID, Titel, Fälligkeitsdatum (`dueDate`), Event-Typ (z. B. `overdue`).
+   - **Keine** Mitarbeiternamen, Standorte, Notizen, Teilaufgaben, Pflanzenreferenzen oder internen Metadaten.
+
+3. **Keine Secrets in Logs** – URLs, Tokens, HMAC-Keys, API-Keys werden nie geloggt.
+   - Logs enthalten nur: Event-Typ, Task-ID, HTTP-Status (beim Webhook), Zeitstempel.
+   - Bei Fehlern: generische Fehlerklasse, keine Payload-Details.
+
+4. **Transport-Sicherheit** – Nur HTTPS, keine Redirects, kurze Timeouts.
+   - Webhook: `https://` Pflicht, `followRedirect: false`, Timeout ≤ 5 s (Connect + Response).
+   - Browser-Benachrichtigungen: Laufzeit nur im Browser, keine Server-Kommunikation.
+
+5. **Idempotenz & Wiederholung** – Webhook-Delivery ist idempotent (Task-ID + Event-Typ als Key).
+   - Einmaliger Versuch pro Event; kein Retry, keine Queue. Fehlschläge werden geloggt, nicht wiederholt.
+
+6. **Lokale Speicherung (Browser)** – Opt-in-Status und Berechtigung in `localStorage` (Key: `gp_notifications_optin`).
+   - Keine Server-Seite, keine Synchronisation, kein Tracking.
+
+7. **Berechtigung nur auf Nutzeraktion** – `Notification.requestPermission()` wird **nur** auf Klick
+   (Button „Benachrichtigungen aktivieren“) aufgerufen, nie automatisch beim Laden.
+
+8. **Prüfung beim Laden & Intervall** – Beim Start der Dashboard-Seite und in einem Intervall (z. B. alle 15 Min)
+   wird geprüft, ob überfällige Aufgaben existieren und Benachrichtigungen angezeigt werden sollen.
+
+9. **CSP unverändert** – Browser-Benachrichtigungen benötigen keine CSP-Änderung (`script-src 'self'` bleibt).
+
+### Konfigurations-Variablen (Webhook, #353)
+
+| Variable                    | Pflicht          | Beschreibung                                                                                                         |
+| --------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `REMINDER_WEBHOOK_URL`      | Ja (für Webhook) | HTTPS-Endpunkt (z. B. n8n Webhook-URL). Ohne diese Variable ist der Webhook inaktiv.                                 |
+| `REMINDER_WEBHOOK_HMAC_KEY` | Nein             | Optionaler Shared Secret für HMAC-SHA256-Signatur (`X-Signature` Header). Wenn gesetzt, wird jedes Payload signiert. |
+
+Beide Variablen sind **nur** in der Server-Umgebung relevant (`.env`, Docker, Systemd). Sie werden
+niemals an das Frontend ausgeliefert.
+
+### Payload-Beispiel (Webhook)
+
+```json
+{
+  "event": "overdue",
+  "taskId": "abc123",
+  "title": "Beet 3 mulchen",
+  "dueDate": "2026-11-20"
+}
+```
+
+### Opt-in UI (Browser-Benachrichtigungen, #354)
+
+- Ein Schalter (Toggle) im Dashboard oder Einstellungen: „Browser-Benachrichtigungen für überfällige Aufgaben“.
+- Standard: **aus**.
+- Bei Klick auf „Aktivieren“: `Notification.requestPermission()` → bei „granted“: `localStorage.gp_notifications_optin = 'true'`.
+- Bei „blocked“: Hinweis, dass die Einstellung in den Browser-Einstellungen geändert werden muss.
+- Deaktivieren: Setzt `localStorage.gp_notifications_optin = 'false'` und widerruft keine Browser-Berechtigung (nutzerkontrolliert).
+- Der Schalter spiegelt den aktuellen Status (`localStorage` + `Notification.permission`).
+
+### Zusammenfassung: Was wann passiert
+
+| Funktion              | Auslöser                                                  | Opt-in                           | Daten                                     | Ziel                          |
+| --------------------- | --------------------------------------------------------- | -------------------------------- | ----------------------------------------- | ----------------------------- |
+| Webhook (#353)        | Server-seitiger Timer, prüft überfällige Tasks            | `REMINDER_WEBHOOK_URL` gesetzt   | Minimal (ID, Titel, dueDate, Event)       | Externer HTTPS-Endpunkt (n8n) |
+| Browser-Notif. (#354) | Client-seitig (Load + Intervall), prüft überfällige Tasks | UI-Schalter + Browser-Permission | Lokal nur (Titel, dueDate), kein Netzwerk | Browser Notification API      |
+
+Diese Dokumentation wird referenziert aus:
+
+- `README.md` (Betrieb)
+- `docs/ARCHITECTURE.md` (Modulgrenzen)
+- `.env.example` (Platzhalter für Webhook-Variablen)
