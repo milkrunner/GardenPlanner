@@ -33,7 +33,7 @@ function renderer(html) {
   const window = createWindow(html);
   load(window, 'config.js', 'security.js');
   run(window, 'class GartenPlaner {}');
-  load(window, 'task-renderer.js');
+  load(window, 'task-filters.js', 'task-renderer.js');
   const app = run(window, 'new GartenPlaner()');
   Object.assign(app, {
     tasks: [],
@@ -43,6 +43,9 @@ function renderer(html) {
     selectedTasks: new Set(),
     tempSubtasks: [],
     undoStack: [],
+    currentFilter: { employee: '', location: '', status: '', due: '' },
+    sortBy: 'manual',
+    searchQuery: '',
   });
   return { window, app, document: window.document };
 }
