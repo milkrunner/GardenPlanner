@@ -193,6 +193,7 @@ GartenPlaner.prototype.createTaskCard = function (task) {
 	var isSelected = this.selectedTasks.has(task.id);
 	var isArchived = this.showArchive;
 	var canDrag = !isArchived && this.sortBy !== "dueDate";
+	var isOverdue = this.getDueStatus(task) === "overdue";
 
 	// Sanitize all user inputs for XSS protection
 	var safeTitle = Security.escapeHtml(task.title);
@@ -203,7 +204,7 @@ GartenPlaner.prototype.createTaskCard = function (task) {
 		: "";
 
 	return `
-        <div class="task-card ${isCompleted ? "completed" : ""} ${isSelected ? "selected" : ""} ${isArchived ? "archived" : ""}"
+        <div class="task-card ${isCompleted ? "completed" : ""} ${isSelected ? "selected" : ""} ${isArchived ? "archived" : ""} ${isOverdue ? "overdue" : ""}"
              data-task-id="${task.id}"
              draggable="${canDrag}"
              role="article"

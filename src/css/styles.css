@@ -2709,6 +2709,26 @@ main > section > h2::after {
   display: none;
 }
 
+/* Überfällige Aufgaben (#352): markiert durch roten linken Rand und hellen Hintergrund,
+   nicht nur Farbe – Text-Flag "Überfällig" steht bereits im .task-due-date.due-overdue. */
+.task-card.overdue {
+  border-left-color: var(--danger);
+  background: linear-gradient(
+    to right,
+    rgb(231 76 60 / 8%),
+    var(--bg-secondary)
+  );
+}
+
+[data-theme='dark'] .task-card.overdue {
+  background: linear-gradient(
+    135deg,
+    rgb(231 76 60 / 15%) 0%,
+    var(--bg-secondary) 100%
+  );
+  border-left-color: var(--danger);
+}
+
 .archived-badge {
   display: inline-block;
   background: #95a5a6;
