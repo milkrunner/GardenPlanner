@@ -165,6 +165,17 @@ Ein ungültiger Wert beendet den Start mit Exit-Code 1. Siehe [Sicherheit](docs/
 **Betriebsgrenze:** Gartenplaner ist für genau **eine** Server-Instanz ausgelegt (JSON-Dateien, In-Process-Locks,
 In-Memory-Rate-Limit). Siehe [Architektur](docs/ARCHITECTURE.md#betriebsgrenzen).
 
+## Erinnerungen und Benachrichtigungen (Opt-in)
+
+Optional können überfällige Aufgaben per Webhook (z. B. n8n) oder Browser-Benachrichtigung gemeldet werden.
+Beides ist **standardmäßig aus** und erfordert ausdrückliches Opt-in. Die Datenschutz- und Opt-in-Regeln sind
+dokumentiert in [Sicherheit: Datenschutz- und Opt-in-Regeln](docs/SECURITY.md#datenschutz--und-opt-in-regeln-f%C3%BCr-erinnerungen-und-benachrichtigungen).
+
+Kurzfassung:
+
+- **Webhook (#353):** Nur aktiv, wenn `REMINDER_WEBHOOK_URL` gesetzt ist (HTTPS, HMAC optional, Payload minimal).
+- **Browser-Benachrichtigungen (#354):** Nur aktiv, wenn Nutzer im UI Opt-in setzt + Browser-Berechtigung erteilt.
+
 ## Entwicklung und Coding Agents
 
 Setup, Prüfungen und PR-Ablauf: [CONTRIBUTING.md](CONTRIBUTING.md).
