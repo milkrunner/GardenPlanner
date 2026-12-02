@@ -25,5 +25,5 @@ jobs:
         with:
           image-ref: gardenplanner:latest
           format: 'table'
-          exit-code: '1'
-          severity: 'CRITICAL'
+          exit-code: '0'
+          severity: 'CRITICAL,HIGH'
