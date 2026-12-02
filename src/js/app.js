@@ -54,6 +54,7 @@ class GartenPlaner {
 		this.renderTasks();
 		this.updateStatistics();
 		this.initWeather();
+		this.initNotifications();
 
 		this._ready = true;
 		if (this._onReady) this._onReady();

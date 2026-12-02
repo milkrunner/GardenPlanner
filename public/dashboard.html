@@ -57,6 +57,25 @@
           </div>
         </section>
 
+        <!-- Browser-Benachrichtigungen für überfällige Aufgaben (#354) -->
+        <section class="notification-settings">
+          <h3>Browser-Benachrichtigungen</h3>
+          <p>
+            Erhalten Sie Benachrichtigungen für überfällige Gartenaufgaben. Der
+            Schalter ist standardmäßig aus; bei Aktivierung wird der Browser um
+            Berechtigung gefragt.
+          </p>
+          <button
+            id="notificationsToggleBtn"
+            class="btn btn-secondary"
+            type="button"
+            aria-pressed="false"
+          >
+            🔔 Browser-Benachrichtigungen aktivieren
+          </button>
+          <p id="notificationsStatus" class="notification-status"></p>
+        </section>
+
         <!-- Wettervorhersage -->
         <section class="weather-section">
           <div class="weather-header">
@@ -570,6 +589,7 @@
     <script src="../src/js/app.js"></script>
     <script src="../src/js/task-state.js"></script>
     <script src="../src/js/task-filters.js"></script>
+    <script src="../src/js/notifications.js"></script>
     <script src="../src/js/task-renderer.js"></script>
     <script src="../src/js/task-week.js"></script>
     <script src="../src/js/task-events.js"></script>

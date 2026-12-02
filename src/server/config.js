@@ -61,9 +61,14 @@ function parseTrustProxy(raw) {
 function checkStartupConfig(env = process.env) {
     const result = checkAuthConfig(env);
     const proxy = parseTrustProxy(env.TRUST_PROXY);
+    const webhook = checkWebhookConfig(env);
     if (!proxy.ok) return { ...result, ok: false, error: result.ok ? proxy.error : `${result.error} ${proxy.error}` };
+    if (!webhook.ok)
+        return { ...result, ok: false, error: result.ok ? webhook.error : `${result.error} ${webhook.error}` };
     if (proxy.warning)
         return { ...result, warning: result.warning ? `${result.warning} ${proxy.warning}` : proxy.warning };
+    if (webhook.warning)
+        return { ...result, warning: result.warning ? `${result.warning} ${webhook.warning}` : webhook.warning };
     return result;
 }
 
@@ -94,4 +99,39 @@ function checkAuthConfig(env) {
     };
 }
 
-module.exports = { checkStartupConfig, parseTrustProxy };
+// Webhook-Konfiguration validieren (#353). Keine Side Effects, unit-testbar.
+// REMINDER_WEBHOOK_URL muss, wenn gesetzt, eine https:// URL sein.
+// REMINDER_WEBHOOK_HMAC_KEY ist optional.
+function checkWebhookConfig(env = process.env) {
+    const url = env.REMINDER_WEBHOOK_URL || '';
+    const hmacKey = env.REMINDER_WEBHOOK_HMAC_KEY || '';
+    if (!url) return { ok: true, enabled: false, url: '', hmacKey: false };
+
+    try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== 'https:') {
+            return {
+                ok: false,
+                error: 'REMINDER_WEBHOOK_URL muss https:// sein (HTTP und Redirects sind nicht erlaubt).',
+                enabled: false,
+            };
+        }
+        if (!parsed.hostname) {
+            return {
+                ok: false,
+                error: 'REMINDER_WEBHOOK_URL ist keine gültige URL.',
+                enabled: false,
+            };
+        }
+    } catch {
+        return {
+            ok: false,
+            error: 'REMINDER_WEBHOOK_URL ist keine gültige URL.',
+            enabled: false,
+        };
+    }
+
+    return { ok: true, enabled: true, url, hmacKey: Boolean(hmacKey) };
+}
+
+module.exports = { parseTrustProxy, checkStartupConfig, checkWebhookConfig };
