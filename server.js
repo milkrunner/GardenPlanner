@@ -11,6 +11,9 @@ const {
   repairArchiveDuplicates,
 } = require('./src/server/services/task-service');
 const { checkStartupConfig } = require('./src/server/config');
+const {
+  startReminderTimer,
+} = require('./src/server/services/reminder-service');
 
 const PORT = process.env.PORT || 3000;
 const API_KEY = process.env.API_KEY || '';
@@ -42,6 +45,10 @@ if (require.main === module) {
         if (config.warning) {
           logger.warn(config.warning);
         }
+        // #353: Optionaler Webhook-Timer für überfällige Aufgaben. Startet erst nach
+        // erfolgreichem Server-Start; eine ungültige Konfiguration wurde bereits bei
+        // checkStartupConfig abgelehnt (Server startet dann nicht).
+        startReminderTimer();
       });
     });
 

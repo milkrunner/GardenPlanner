@@ -5581,3 +5581,50 @@ footer {
 .suggestion-empty {
   grid-column: 1 / -1;
 }
+
+/* Browser-Benachrichtigungen (#354) */
+.notification-settings {
+  margin-top: var(--space-lg);
+  padding: var(--space-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.notification-settings h3 {
+  margin-top: 0;
+  margin-bottom: var(--space-sm);
+  font-size: var(--text-base);
+  color: var(--text);
+}
+
+.notification-settings p {
+  margin: 0 0 var(--space-sm) 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.notification-status {
+  margin-top: var(--space-sm);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.btn-active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+[data-theme='dark'] .btn-active {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+}
+
+.btn-active:hover {
+  background: var(--primary-dark);
+}
+
+[data-theme='dark'] .btn-active:hover {
+  background: var(--primary);
+}
